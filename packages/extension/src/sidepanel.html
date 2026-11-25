@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nonogram Revisited</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="top-bar">
+        <div class="brand">
+          <img class="brand-icon" src="icons/icon-48.png" width="28" height="28" alt="">
+          <span class="brand-name">Nonogram <em>Revisited</em></span>
+        </div>
+        <div class="top-actions">
+          <span class="timer" id="timer" aria-label="Elapsed time">00:00</span>
+          <button class="primary" id="new-puzzle" type="button">New</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="meta-row">
+          <label class="meta-label" for="size">Size</label>
+          <select id="size"></select>
+          <label class="meta-label" for="level">Level</label>
+          <select id="level"></select>
+          <span class="progress-label" id="progress"></span>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Nonogram board"></div>
+        </div>
+
+        <div class="board-tools" role="group" aria-label="Board tools">
+          <button id="fill" type="button" aria-pressed="true" title="Fill cells (F)">
+            <span class="swatch fill" aria-hidden="true"></span>
+            <span>Fill</span>
+          </button>
+          <button id="cross" type="button" aria-pressed="false" title="Mark X (X or right-click)">
+            <span class="swatch cross" aria-hidden="true">×</span>
+            <span>Mark X</span>
+          </button>
+          <button id="erase" type="button" aria-pressed="false" title="Erase cells (E or Backspace)">
+            <span>Erase</span>
+          </button>
+          <button id="check" type="button" title="Check placed cells for mistakes">
+            <span>Check</span>
+          </button>
+        </div>
+
+        <p class="hint-line">Drag to paint · Right-click or X to mark × · Arrows + Space</p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </main>
+
+      <footer class="footer">
+        <p class="tagline">Take it offline on mobile — zero ads</p>
+        <nav class="store-links" id="store-links" aria-label="Mobile apps"></nav>
+        <p class="fine-print">
+          <a href="https://revisitedlabs.com/" target="_blank" rel="noopener noreferrer">Revisited Labs</a>
+          <span aria-hidden="true"> · </span>
+          <a href="https://nonogramrevisited.com/" target="_blank" rel="noopener noreferrer">nonogramrevisited.com</a>
+        </p>
+      </footer>
+    </div>
+
+    <div class="modal-backdrop" id="solved-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="solved-title">
+        <p class="solved-level" id="solved-level">10×10 · Medium</p>
+        <h2 id="solved-title">Puzzle solved</h2>
+        <p class="solved-time" id="solved-time">00:00</p>
+        <p class="solved-meta">Every line clicks into place.</p>
+        <div class="modal-actions">
+          <button class="primary" id="solved-new" type="button">Next puzzle</button>
+          <button id="solved-close" type="button">Close</button>
+        </div>
+        <nav class="store-links modal-links" id="solved-links" aria-label="Mobile apps"></nav>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="confirm-modal" hidden>
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-message"
+      >
+        <h2 id="confirm-title">Start a new puzzle?</h2>
+        <p class="confirm-message" id="confirm-message">Your current progress will be lost.</p>
+        <div class="modal-actions">
+          <button id="confirm-cancel" type="button">Cancel</button>
+          <button class="primary" id="confirm-ok" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>
