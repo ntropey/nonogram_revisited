@@ -324,6 +324,7 @@ export async function build() {
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Signal: ai-train=no, search=yes, ai-input=yes
 
 /play/assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -355,7 +356,7 @@ export async function build() {
     const urls = pages.map((p) => base + p.path.replace(/index\.html$/, '')).concat(base + 'play/');
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`;
     await writeFile(join(DIST, 'sitemap.xml'), sitemap);
-    await writeFile(join(DIST, 'robots.txt'), `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nSitemap: ${base}sitemap.xml\n`);
+    await writeFile(join(DIST, 'robots.txt'), `User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\nSitemap: ${base}sitemap.xml\n`);
   }
   await writeFile(
     join(DIST, 'llms.txt'),
