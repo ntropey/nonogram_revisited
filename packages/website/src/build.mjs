@@ -16,38 +16,10 @@ const DIST = join(SRC_DIR, 'dist');
 const APP_DIST = join(ROOT, 'packages', 'app', 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://nonogramrevisited.com').replace(/\/*$/, '/');
 
-/** Inlined consent banner + Google Consent Mode v2 loader (on every site page). */
-const CONSENT_MJS = `(function(){
-  var KEY = 'nonogram.consent';
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  window.__nonogram_consent = { granted: saved === 'granted' };
-  if (saved === 'granted' || saved === 'declined') return;
-  var el = document.createElement('div');
-  el.className = 'consent';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', 'Cookie consent');
-  el.innerHTML = '<p>Nonogram Revisited doesn’t use analytics or advertising cookies right now. If that changes, we’ll ask you first. Your answer is saved only in this browser.</p><div><button type="button" data-consent="granted">Allow</button><button type="button" data-consent="declined">No thanks</button></div>';
-  el.addEventListener('click', function (e) {
-    var choice = e.target && e.target.getAttribute && e.target.getAttribute('data-consent');
-    if (!choice) return;
-    window.__nonogram_consent.granted = choice === 'granted';
-    try { localStorage.setItem(KEY, choice); } catch (err) {}
-    el.remove();
-  });
-  document.body.appendChild(el);
-})();`;
-
-/** Inlined gate script (age/consent gate referenced by AGENTS.md). */
+/** Inlined gate script. */
 const GATE_MJS = `(function(){ window.__nonogram_gate = window.__nonogram_gate || { ready: true }; })();`;
 
 const CSS = `
-.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; display: flex; gap: 0.75rem 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: #1e293b; border-top: 1px solid #334155; box-shadow: 0 -8px 24px rgba(0,0,0,0.4); font-size: 0.9rem; }
-.consent p { margin: 0; }
-.consent div { display: flex; gap: 0.5rem; }
-.consent button { font: inherit; cursor: pointer; padding: 0.4rem 0.9rem; border-radius: 6px; border: 1px solid #334155; background: transparent; color: #f8fafc; }
-.consent button[data-consent="granted"] { background: #38bdf8; border-color: #38bdf8; color: #022c35; font-weight: 600; }
-.consent button:hover { border-color: #38bdf8; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.5; }
 body { padding: 1rem; max-width: 900px; margin: 0 auto; }
@@ -150,7 +122,6 @@ function shell({ path, title, body, active, description }) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="google-adsense-account" content="ca-pub-6409516653999633" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <title>${escapeHtml(fullTitle)}</title>
@@ -202,7 +173,6 @@ function shell({ path, title, body, active, description }) {
   </p>
 </footer>
 <script type="module">${GATE_MJS}</script>
-<script type="module">${CONSENT_MJS}</script>
 </body>
 </html>`;
 }
@@ -262,13 +232,12 @@ settings in localStorage.</p>
     path: 'privacy/index.html',
     title: 'Privacy',
     active: 'privacy',
-    description: 'What Nonogram Revisited stores in your browser, what it never sends, and how cookie consent works.',
+    description: 'What Nonogram Revisited stores in your browser and what it never sends.',
     body: `
 <h1>Privacy</h1>
-<p>Nonogram Revisited stores settings and saved puzzles in your browser's local storage. Nothing you
-do in the app, such as the puzzles you play or your settings, is sent to a server. Your answer to
-the cookie banner is remembered in local storage too, so it only asks once.</p>
-<p>The site doesn’t load advertising or analytics right now. If that changes, it will only do so after you consent through the banner.</p>
+<p>Nonogram Revisited stores puzzles and settings in your browser's local storage. Nothing you do in
+the app, such as the puzzles you play or your settings, is sent to a server.</p>
+<p>The site includes zero advertising, zero analytics, and zero tracking cookies.</p>
 <h2>Contact</h2>
 <p>Questions or requests can be sent to <a href="mailto:support@revisitedlabs.com">support@revisitedlabs.com</a> or filed as an issue on <a href="https://github.com/ntropey/nonogram_revisited/issues">GitHub</a>.</p>
 `,
@@ -312,9 +281,6 @@ export async function build() {
       await copyFile(join(appPublic, icon), join(DIST, icon));
     } catch {}
   }
-
-  // ads.txt for Google AdSense authorization
-  await writeFile(join(DIST, 'ads.txt'), 'google.com, pub-6409516653999633, DIRECT, f08c47fec0942fa0\n');
 
   // Cloudflare Pages edge cache headers & security policies
   await writeFile(

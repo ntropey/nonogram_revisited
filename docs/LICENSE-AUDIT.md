@@ -39,4 +39,4 @@ code, and does not establish their licenses. A maintainer should confirm and rec
 
 - The app ships no images, icons, fonts or puzzle packs. Text uses the system font stack, and puzzles are generated at runtime.
 - Technique diagrams on the website are drawn by `packages/website/src/diagrams.mjs`.
-- The consent banner and Google Consent Mode loader are referenced in the site shell, but no ad or analytics script is present in this repository. Review the site's privacy text before adding any.
+- The site ships zero advertising, zero analytics, and zero tracking cookies (no ad scripts, consent banner, or `ads.txt`).
