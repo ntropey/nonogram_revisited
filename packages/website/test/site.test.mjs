@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { readFile, readdir } from 'node:fs/promises';
 import { build } from '../src/build.mjs';
@@ -106,10 +107,14 @@ describe('shell', () => {
     }
   });
 
-  it('remembers the consent choice instead of asking on every page', async () => {
-    const html = await readFile(join(DIST, 'index.html'), 'utf8');
-    expect(html).toContain("localStorage.setItem(KEY, choice)");
-    expect(html).toContain("className = 'consent'");
+  it('ships no ads.txt, AdSense metadata, or consent banner', async () => {
+    expect(existsSync(join(DIST, 'ads.txt'))).toBe(false);
+    const pages = (await listFiles(DIST, ['play'])).filter((f) => f.endsWith('.html'));
+    const forbidden = /ca-pub-|adsbygoogle|__nonogram_consent|className = 'consent'/;
+    for (const f of pages) {
+      const html = await readFile(f, 'utf8');
+      expect(html, relative(DIST, f)).not.toMatch(forbidden);
+    }
   });
 
   it('emits Cloudflare Pages _headers for security and caching', async () => {
@@ -165,7 +170,7 @@ describe('seo metadata', () => {
       'about/index.html':
         'Why Nonogram Revisited exists, how the deterministic solver works, and the open-source projects behind it.',
       'privacy/index.html':
-        'What Nonogram Revisited stores in your browser, what it never sends, and how cookie consent works.',
+        'What Nonogram Revisited stores in your browser and what it never sends.',
     };
     for (const [page, description] of Object.entries(expected)) {
       const html = await readFile(join(DIST, page), 'utf8');

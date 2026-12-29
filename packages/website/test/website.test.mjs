@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { readFile, readdir } from 'node:fs/promises';
 import { build } from '../src/build.mjs';
@@ -34,7 +35,8 @@ describe('website build', () => {
     expect(names).toContain('privacy/index.html');
     expect(names).toContain('robots.txt');
     expect(names).toContain('sitemap.xml');
-    expect(names).toContain('ads.txt');
+    expect(names).not.toContain('ads.txt');
+    expect(existsSync(join(DIST, 'ads.txt'))).toBe(false);
   });
 
   it('copies the app build to /play/', async () => {
@@ -42,11 +44,11 @@ describe('website build', () => {
     expect(files.some((f) => f.endsWith('index.html'))).toBe(true);
   });
 
-  it('pages contain the shell and consent script', async () => {
+  it('pages contain the shell with zero ads or consent script', async () => {
     const html = await readFile(join(DIST, 'index.html'), 'utf8');
     expect(html).toContain('Nonogram Revisited');
-    expect(html).toContain('__nonogram_consent');
     expect(html).toContain('/play/');
+    expect(html).not.toMatch(/ca-pub-|adsbygoogle|__nonogram_consent|className = 'consent'/);
   });
 
   it('emits an Android App Links template', async () => {

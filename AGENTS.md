@@ -59,7 +59,7 @@ Before finishing a change, run `pnpm typecheck` and `pnpm test`, and the affecte
 - **Game logic is pure.** `packages/app/src/game.ts` is pure and unit-tested; keep UI concerns out of
   it.
 - **The website is generated.** `packages/website/src/build.mjs` writes every page from string
-  literals and emits no separate JS assets (the consent and gate scripts are string constants in `build.mjs`, inlined into each page).
+  literals and emits no separate JS assets (the gate script is a string constant in `build.mjs`, inlined into each page).
   `/play/` is the app's own Vite build copied verbatim.
 - **The manual documents the app.** `packages/website/src/manual.mjs` must be kept in step with the
   app's behavior. A website test checks its keyboard shortcuts against `App.tsx`, and that every
@@ -68,8 +68,8 @@ Before finishing a change, run `pnpm typecheck` and `pnpm test`, and the affecte
   browser's localStorage. Do not rename stored keys without migration.
 - **The service worker** (`packages/app/public/sw.js`) fetches pages network-first and hashed assets
   cache-first, so a deploy shows on the next visit and the app works offline.
-- **Ads load only after consent.** The consent script in `build.mjs` adds the consent banner and Google Consent Mode v2
-  loader to every site page.
+- **Zero ads, analytics, or tracking cookies.** No ad scripts, consent banners, `ads.txt`, or analytics
+  loaders are shipped.
 
 ## Coding conventions
 
